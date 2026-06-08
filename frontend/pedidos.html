@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Pedido - Sistema de Pedidos</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="pedidos.html" class="navbar-brand">Sistema Pedidos</a>
+        <div class="navbar-links">
+            <a href="pedidos.html" class="active">Nuevo Pedido</a>
+            <a href="mis-pedidos.html">Mis Pedidos</a>
+            <a href="perfil.html">Perfil</a>
+            <a href="#" onclick="logout()">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>Crear Pedido</h1>
+                <p>Completa los datos para realizar un nuevo pedido</p>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <div class="card-header" style="text-align:left; margin-bottom:24px;">
+                    <h2 style="font-size:1.2rem;">Detalles del Pedido</h2>
+                </div>
+
+                <div id="alertMessage"></div>
+
+                <form id="pedidoForm">
+                    <div class="form-group">
+                        <label for="descripcion">Descripción del pedido</label>
+                        <textarea id="descripcion" placeholder="Describe lo que necesitas..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="direccion">Dirección de entrega</label>
+                        <input type="text" id="direccion" placeholder="Calle, número, colonia...">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="crearBtn">
+                        Realizar Pedido
+                    </button>
+                </form>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:48px;">
+                <div style="font-size:4rem; margin-bottom:16px;">📋</div>
+                <h3 style="font-size:1.2rem; margin-bottom:8px;">¿Listo para pedir?</h3>
+                <p style="color:var(--text-secondary); font-size:0.9rem; max-width:280px;">
+                    Una vez creado tu pedido, podrás seguir su estado en la sección "Mis Pedidos".
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/app.js"></script>
+    <script>
+        redirectIfNotAuth();
+
+        document.getElementById('pedidoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAlert('alertMessage');
+
+            const descripcion = document.getElementById('descripcion').value.trim();
+            const direccion = document.getElementById('direccion').value.trim();
+            const usuario = getUsuario();
+
+            if (!descripcion || !direccion) {
+                showAlert('alertMessage', 'Completa todos los campos');
+                return;
+            }
+
+            showLoading('crearBtn');
+
+            try {
+                await crearPedido(usuario.id, descripcion, direccion);
+                document.getElementById('pedidoForm').reset();
+                hideLoading('crearBtn', 'Realizar Pedido');
+                showAlert('alertMessage', 'Pedido creado exitosamente', 'success');
+            } catch (error) {
+                hideLoading('crearBtn', 'Realizar Pedido');
+                showAlert('alertMessage', error.message);
+            }
+        });
+    </script>
+</body>
+</html>

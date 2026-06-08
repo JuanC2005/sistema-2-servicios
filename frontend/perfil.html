@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil - Sistema de Pedidos</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="pedidos.html" class="navbar-brand">Sistema Pedidos</a>
+        <div class="navbar-links">
+            <a href="pedidos.html">Nuevo Pedido</a>
+            <a href="mis-pedidos.html">Mis Pedidos</a>
+            <a href="perfil.html" class="active">Perfil</a>
+            <a href="#" onclick="logout()">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width:600px;">
+        <div id="alertMessage"></div>
+        <div class="card profile-card" id="perfilContainer">
+            <div style="text-align:center; padding:20px;">
+                <span class="spinner" style="width:32px;height:32px;border-width:3px;"></span>
+                <p style="margin-top:12px;color:var(--text-secondary);">Cargando perfil...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/app.js"></script>
+    <script>
+        redirectIfNotAuth();
+
+        async function cargarPerfil() {
+            const usuario = getUsuario();
+            const container = document.getElementById('perfilContainer');
+
+            try {
+                const data = await getPerfil(usuario.id);
+                const u = data.usuario;
+                const inicial = u.nombre.charAt(0).toUpperCase();
+
+                container.innerHTML = `
+                    <div class="profile-avatar">${inicial}</div>
+                    <div class="profile-name">${escHTML(u.nombre)}</div>
+                    <div class="profile-email">${escHTML(u.email)}</div>
+                    <div class="profile-meta">
+                        <div class="profile-meta-item">
+                            <div class="profile-meta-value">${usuario.id}</div>
+                            <div class="profile-meta-label">ID Usuario</div>
+                        </div>
+                        <div class="profile-meta-item">
+                            <div class="profile-meta-value">${formatDate(u.created_at)}</div>
+                            <div class="profile-meta-label">Miembro desde</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" style="margin-top:24px;" onclick="logout()">Cerrar Sesión</button>
+                `;
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="alert alert-error" style="display:block;text-align:left;">${error.message}</div>
+                    <button class="btn btn-secondary" onclick="cargarPerfil()" style="margin-top:16px;">Reintentar</button>
+                `;
+            }
+        }
+
+        cargarPerfil();
+    </script>
+</body>
+</html>

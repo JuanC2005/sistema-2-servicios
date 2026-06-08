@@ -1,0 +1,12 @@
+CREATE DATABASE IF NOT EXISTS DB_Pedidos;
+USE DB_Pedidos;
+
+CREATE TABLE IF NOT EXISTS pedidos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    descripcion TEXT NOT NULL,
+    direccion VARCHAR(255) NOT NULL,
+    estado ENUM('Pendiente', 'Enviado', 'Recogido') DEFAULT 'Pendiente',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);

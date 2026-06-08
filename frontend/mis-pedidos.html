@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos - Sistema de Pedidos</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="pedidos.html" class="navbar-brand">Sistema Pedidos</a>
+        <div class="navbar-links">
+            <a href="pedidos.html">Nuevo Pedido</a>
+            <a href="mis-pedidos.html" class="active">Mis Pedidos</a>
+            <a href="perfil.html">Perfil</a>
+            <a href="#" onclick="logout()">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>Mis Pedidos</h1>
+                <p>Consulta el estado de tus pedidos</p>
+            </div>
+        </div>
+
+        <div id="alertMessage"></div>
+
+        <div id="pedidosList"></div>
+
+        <div id="emptyState" class="card empty-state hidden">
+            <div style="font-size:4rem; margin-bottom:16px;">📭</div>
+            <h3>No tienes pedidos aún</h3>
+            <p style="margin-bottom:20px;">Realiza tu primer pedido para verlo aquí.</p>
+            <a href="pedidos.html" class="btn btn-primary" style="width:auto; display:inline-flex; padding:12px 24px; text-decoration:none;">
+                Crear Pedido
+            </a>
+        </div>
+    </div>
+
+    <script src="assets/app.js"></script>
+    <script>
+        redirectIfNotAuth();
+
+        async function cargarPedidos() {
+            const usuario = getUsuario();
+            const container = document.getElementById('pedidosList');
+            const emptyState = document.getElementById('emptyState');
+
+            try {
+                container.innerHTML = '<div class="card" style="text-align:center; padding:40px;"><span class="spinner" style="width:32px;height:32px;border-width:3px;"></span><p style="margin-top:12px;color:var(--text-secondary);">Cargando pedidos...</p></div>';
+
+                const data = await listarPedidos(usuario.id);
+
+                if (data.pedidos.length === 0) {
+                    container.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                container.innerHTML = '<div class="grid" id="pedidosGrid"></div>';
+                const grid = document.getElementById('pedidosGrid');
+
+                data.pedidos.forEach(pedido => {
+                    const card = document.createElement('div');
+                    card.className = 'order-card';
+                    card.innerHTML = `
+                        <div class="order-header">
+                            <span class="order-id">#${pedido.id}</span>
+                            ${getBadgeHTML(pedido.estado)}
+                        </div>
+                        <div class="order-desc">${escHTML(pedido.descripcion)}</div>
+                        <div class="order-dir">📍 ${escHTML(pedido.direccion)}</div>
+                        <div class="order-footer">
+                            <span class="order-date">${formatDate(pedido.created_at)}</span>
+                            <select class="status-select" onchange="cambiarEstado(${pedido.id}, this.value)">
+                                ${ESTADOS.map(e => `<option value="${e}" ${e === pedido.estado ? 'selected' : ''}>${e}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error" style="display:block;">${error.message}</div>`;
+            }
+        }
+
+        async function cambiarEstado(id, nuevoEstado) {
+            try {
+                await actualizarEstado(id, nuevoEstado);
+                showAlert('alertMessage', 'Estado actualizado correctamente', 'success');
+                setTimeout(() => hideAlert('alertMessage'), 3000);
+            } catch (error) {
+                showAlert('alertMessage', error.message);
+                cargarPedidos();
+            }
+        }
+
+        cargarPedidos();
+    </script>
+</body>
+</html>
